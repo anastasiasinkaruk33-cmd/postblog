@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post Blog</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1><a href="/posts">Post Blog</a></h1>
+  <nav>
+    <% if (user) { %>
+      <a class="me" href="/users/<%= user.id %>">
+        <img class="avatar" src="/users/<%= user.id %>/avatar" alt=""> <%= user.username %>
+      </a>
+      <form method="POST" action="/logout"><button>Вийти</button></form>
+    <% } else { %>
+      <a href="/login">Увійти</a>
+      <a href="/register">Реєстрація</a>
+    <% } %>
+  </nav>

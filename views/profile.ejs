@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+  <div class="card profile">
+    <img class="avatar big" src="/users/<%= profile._id %>/avatar" alt="">
+    <h2><%= profile.username %></h2>
+    <% if (user && user.id === String(profile._id)) { %>
+      <form method="POST" action="/users/avatar" enctype="multipart/form-data">
+        <label>Нова аватарка (до 2 МБ) <input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label>
+        <button>Зберегти аватарку</button>
+      </form>
+    <% } else if (user) { %>
+      <form method="POST" action="/users/<%= profile._id %>/follow">
+        <button><%= followers.some((f) => String(f._id) === user.id) ? 'Відписатися' : 'Підписатися' %></button>
+      </form>
+    <% } %>
+  </div>
+
+  <% [['Підписники', followers], ['Підписки', following]].forEach(([name, list]) => { %>
+    <div class="card">
+      <h2><%= name %> (<%= list.length %>)</h2>
+      <ul class="people">
+        <% list.forEach((p) => { %>
+          <li><img class="avatar" src="/users/<%= p._id %>/avatar" alt=""> <a href="/users/<%= p._id %>"><%= p.username %></a></li>
+        <% }) %>
+      </ul>
+      <% if (!list.length) { %><p>Поки нікого.</p><% } %>
+    </div>
+  <% }) %>
+</main>
+</body>
+</html>

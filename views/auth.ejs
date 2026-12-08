@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+  <form class="card" method="POST" action="/<%= mode %>">
+    <h2><%= mode === 'register' ? 'Реєстрація' : 'Вхід' %></h2>
+    <% if (error) { %><p class="error"><%= error %></p><% } %>
+    <label>Логін <input name="username" minlength="3" maxlength="30" required></label>
+    <label>Пароль <input type="password" name="password" <% if (mode === 'register') { %>minlength="8"<% } %> required></label>
+    <button><%= mode === 'register' ? 'Зареєструватися' : 'Увійти' %></button>
+  </form>
+</main>
+</body>
+</html>

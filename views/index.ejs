@@ -1,0 +1,90 @@
+<%- include('partials/head') %>
+  <% if (user) { %>
+  <form class="card" method="POST" action="/posts" enctype="multipart/form-data">
+    <h2>Новий пост</h2>
+    <% if (error) { %><p class="error"><%= error %></p><% } %>
+    <%- include('partials/fields', { data: form }) %>
+    <button>Створити</button>
+  </form>
+  <% } else { %>
+  <p class="card">Щоб створити пост, <a href="/login">увійдіть</a> або <a href="/register">зареєструйтесь</a>.</p>
+  <% } %>
+
+  <h2><%= feed === 'following' ? 'Мої підписки' : 'Усі пости' %></h2>
+  <% if (user) { %>
+    <p class="tabs"><a href="/posts">Усі пости</a> <a href="/posts?feed=following">Мої підписки</a></p>
+  <% } %>
+  <% const q = feed === 'following' ? '?feed=following' : ''; %>
+  <% if (!posts.length) { %><p>Постів ще немає.</p><% } %>
+  <% posts.forEach((post) => { %>
+    <article class="card" id="p<%= post._id %>">
+      <h3><%= post.title %></h3>
+      <% if (post.image && post.image.contentType) { %>
+        <img src="/posts/<%= post._id %>/image?v=<%= post.updatedAt?.getTime() %>" alt="<%= post.title %>">
+      <% } %>
+      <p class="text"><%= post.description %></p>
+      <small class="byline">
+        <% if (post.owner) { %>
+          <img class="avatar" src="/users/<%= post.owner %>/avatar" alt="">
+          <a href="/users/<%= post.owner %>"><%= post.author %></a>
+        <% } else { %><%= post.author %><% } %> · <%= post.createdAt.toLocaleDateString('uk-UA') %>
+      </small>
+      <div class="social" data-part="social-<%= post._id %>">
+        <% if (user) { %>
+          <form data-ajax method="POST" action="/posts/<%= post._id %>/like<%= q %>">
+            <button class="soft"><%= post.likes.some((id) => String(id) === user.id) ? '❤️' : '🤍' %> <%= post.likes.length %></button>
+          </form>
+          <% if (post.owner && String(post.owner) !== user.id) { %>
+            <form data-ajax method="POST" action="/posts/<%= post._id %>/follow<%= q %>">
+              <button class="soft"><%= following.includes(String(post.owner)) ? 'Відписатися' : 'Підписатися' %></button>
+            </form>
+          <% } %>
+        <% } else { %>
+          <span>🤍 <%= post.likes.length %></span>
+        <% } %>
+      </div>
+
+      <button type="button" class="soft open-comments" data-open="c<%= post._id %>">
+        💬 <span data-part="count-<%= post._id %>">Коментарі (<%= post.comments.length %>)</span>
+      </button>
+      <dialog id="c<%= post._id %>">
+        <div class="dialog-head">
+          <h3>Коментарі: <%= post.title %></h3>
+          <button type="button" class="soft" data-close title="Закрити">✕</button>
+        </div>
+        <div class="comment-list" data-part="list-<%= post._id %>">
+          <% if (!post.comments.length) { %><p>Коментарів ще немає.</p><% } %>
+          <% post.comments.forEach((c) => { %>
+            <div class="comment">
+              <span><a href="/users/<%= c.user %>"><b><%= c.author %></b></a>: <%= c.text %></span>
+              <% if (user && String(c.user) === user.id) { %>
+                <form data-ajax method="POST" action="/posts/<%= post._id %>/comments/<%= c._id %>/delete<%= q %>">
+                  <button class="soft" title="Видалити коментар">✕</button>
+                </form>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+        <% if (user) { %>
+          <form data-ajax class="comment-form" method="POST" action="/posts/<%= post._id %>/comments<%= q %>">
+            <input name="text" maxlength="500" placeholder="Написати коментар..." required autocomplete="off">
+            <button>Надіслати</button>
+          </form>
+        <% } else { %>
+          <p><a href="/login">Увійдіть</a>, щоб коментувати.</p>
+        <% } %>
+      </dialog>
+
+      <% if (user && String(post.owner) === user.id) { %>
+      <div class="actions">
+        <a href="/posts/<%= post._id %>/edit">Редагувати</a>
+        <form method="POST" action="/posts/<%= post._id %>/delete" onsubmit="return confirm('Видалити пост?')">
+          <button class="danger">Видалити</button>
+        </form>
+      </div>
+      <% } %>
+    </article>
+  <% }) %>
+</main>
+</body>
+</html>

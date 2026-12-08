@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+  <form class="card" method="POST" action="/posts/<%= post._id %>" enctype="multipart/form-data">
+    <h2>Редагування поста</h2>
+    <% if (error) { %><p class="error"><%= error %></p><% } %>
+    <%- include('partials/fields', { data: post }) %>
+    <button>Зберегти</button>
+    <a href="/posts">Скасувати</a>
+  </form>
+</main>
+</body>
+</html>
